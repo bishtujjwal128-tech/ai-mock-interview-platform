@@ -222,3 +222,38 @@ def generate_interview_summary(history, role):
     """
 
     return generate_text(prompt)
+
+def transcribe_audio(audio_bytes):
+    """
+    Convert recorded interview audio into text using Gemini.
+    """
+
+    try:
+        model = get_model()
+
+        prompt = """
+        Transcribe the candidate's recorded interview answer
+        accurately.
+
+        Return only the spoken words.
+        Do not summarize, correct or invent information.
+        """
+
+        audio_data = {
+            "mime_type": "audio/wav",
+            "data": audio_bytes
+        }
+
+        response = model.generate_content(
+            [prompt, audio_data]
+        )
+
+        if not response.text:
+            raise ValueError("No transcription returned.")
+
+        return response.text.strip()
+
+    except Exception as e:
+        raise RuntimeError(
+            f"Audio transcription failed: {str(e)}"
+        ) from e
